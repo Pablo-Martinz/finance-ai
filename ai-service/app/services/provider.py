@@ -1,5 +1,5 @@
 import json
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from fastapi import HTTPException, status
 from openai import AsyncOpenAI
@@ -13,7 +13,7 @@ ResponseModel = TypeVar("ResponseModel", bound=BaseModel)
 
 class AIProvider:
     async def _request(
-        self, system_prompt: str, user_payload: dict, response_model: type[ResponseModel]
+        self, system_prompt: str, user_payload: dict[str, Any], response_model: type[ResponseModel]
     ) -> ResponseModel:
         settings = provider_settings()
         if not settings["api_key"] or not settings["model"]:
@@ -61,7 +61,7 @@ class AIProvider:
             if client is not None:
                 await client.close()
 
-    async def insights(self, task: str, computed_context: dict) -> ModelInsights:
+    async def insights(self, task: str, computed_context: dict[str, Any]) -> ModelInsights:
         return await self._request(
             "Você é um assistente de educação financeira. Analise exclusivamente os dados "
             "calculados e fornecidos pelo sistema. Não invente transações, valores, causas ou "
@@ -71,7 +71,7 @@ class AIProvider:
             ModelInsights,
         )
 
-    async def chat(self, question: str, computed_context: dict) -> ChatAnswer:
+    async def chat(self, question: str, computed_context: dict[str, Any]) -> ChatAnswer:
         return await self._request(
             "Você é um assistente de educação financeira. Responda em português usando "
             "exclusivamente os dados calculados fornecidos. Nunca invente saldos, transações, "

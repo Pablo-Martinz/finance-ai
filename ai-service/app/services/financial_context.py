@@ -1,7 +1,9 @@
+from typing import Any
+
 from app.analyzers.financial import FinancialAnalyzer
 
 
-def build_financial_context(analyzer: FinancialAnalyzer) -> dict:
+def build_financial_context(analyzer: FinancialAnalyzer) -> dict[str, Any]:
     analysis = analyzer.analyze_spending()
     analysis["recurring_expenses"] = [
         {key: value for key, value in item.items() if key != "description"}

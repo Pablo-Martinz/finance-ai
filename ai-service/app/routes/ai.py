@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends
 
 from app.analyzers.financial import FinancialAnalyzer
@@ -10,7 +12,7 @@ router = APIRouter(prefix="/ai", tags=["Análises financeiras"])
 protected = [Depends(require_internal_token)]
 
 
-async def add_optional_insights(result: dict, task: str, analyzer: FinancialAnalyzer) -> dict:
+async def add_optional_insights(result: dict[str, Any], task: str, analyzer: FinancialAnalyzer) -> dict[str, Any]:
     if provider_status():
         insights = await provider.insights(task, build_financial_context(analyzer))
         result["ai_insights"] = insights.model_dump()
@@ -21,42 +23,42 @@ async def add_optional_insights(result: dict, task: str, analyzer: FinancialAnal
 
 
 @router.post("/analisar-gastos", dependencies=protected)
-async def analyze_spending(payload: FinancialRequest) -> dict:
+async def analyze_spending(payload: FinancialRequest) -> dict[str, Any]:
     analyzer = FinancialAnalyzer(payload)
     result = analyzer.analyze_spending()
     return await add_optional_insights(result, "analisar-gastos", analyzer)
 
 
 @router.post("/prever-financas", dependencies=protected)
-async def forecast_finances(payload: FinancialRequest) -> dict:
+async def forecast_finances(payload: FinancialRequest) -> dict[str, Any]:
     analyzer = FinancialAnalyzer(payload)
     result = analyzer.forecast()
     return await add_optional_insights(result, "prever-financas", analyzer)
 
 
 @router.post("/recomendar-economia", dependencies=protected)
-async def recommend_savings(payload: FinancialRequest) -> dict:
+async def recommend_savings(payload: FinancialRequest) -> dict[str, Any]:
     analyzer = FinancialAnalyzer(payload)
     result = analyzer.savings_recommendations()
     return await add_optional_insights(result, "recomendar-economia", analyzer)
 
 
 @router.post("/detectar-anomalias", dependencies=protected)
-async def detect_anomalies(payload: FinancialRequest) -> dict:
+async def detect_anomalies(payload: FinancialRequest) -> dict[str, Any]:
     analyzer = FinancialAnalyzer(payload)
     result = analyzer.anomalies()
     return await add_optional_insights(result, "detectar-anomalias", analyzer)
 
 
 @router.post("/resumo-mensal", dependencies=protected)
-async def monthly_summary(payload: MonthlySummaryRequest) -> dict:
+async def monthly_summary(payload: MonthlySummaryRequest) -> dict[str, Any]:
     analyzer = FinancialAnalyzer(payload)
     result = analyzer.monthly_summary(payload.month, payload.year)
     return await add_optional_insights(result, "resumo-mensal", analyzer)
 
 
 @router.post("/chat", dependencies=protected)
-async def financial_chat(payload: ChatRequest) -> dict:
+async def financial_chat(payload: ChatRequest) -> dict[str, Any]:
     analyzer = FinancialAnalyzer(payload)
     answer = await provider.chat(payload.question, build_financial_context(analyzer))
     return {
